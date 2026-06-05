@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Madagascar Expedició</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f3ef;
+    --silver: #b8bcc4;
+    --silver-dark: #8890a0;
+    --blue: #1a2744;
+    --blue-mid: #2d3f6e;
+    --blue-light: #4a6fa5;
+    --accent: #c9a96e;
+    --accent-light: #e8d5b0;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: 'Cormorant Garamond', serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  /* ─── SPLASH SCREEN ─── */
+  #splash {
+    position: fixed; inset: 0;
+    z-index: 9999;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .splash-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(26,39,68,0.9) 0%, transparent 70%),
+      linear-gradient(180deg, #0a0a0a 0%, #1a2744 50%, #0a0a0a 100%);
+  }
+
+  .splash-particles {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: float-up linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes float-up {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+  }
+
+  .splash-content {
+    position: relative;
+    text-align: center;
+    z-index: 2;
+  }
+
+  .splash-tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.55rem, 1.5vw, 0.75rem);
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fade-in 1s ease 0.5s forwards;
+  }
+
+  .splash-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 12vw, 8rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+    opacity: 0;
+    animation: slide-up 1.2s cubic-bezier(0.16,1,0.3,1) 0.8s forwards;
+  }
+
+  .splash-title span {
+    display: block;
+    background: linear-gradient(135deg, var(--white) 30%, var(--accent-light) 70%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .splash-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--silver);
+    letter-spacing: 0.1em;
+    margin-bottom: 3.5rem;
+    opacity: 0;
+    animation: fade-in 1s ease 1.6s forwards;
+  }
+
+  .splash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 2.8rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.4s ease;
+    opacity: 0;
+    animation: fade-in 1s ease 2.2s forwards;
+  }
+
+  .splash-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    z-index: -1;
+  }
+
+  .splash-btn:hover::before { transform: scaleX(1); }
+  .splash-btn:hover { color: var(--black); }
+
+  .splash-btn-arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  .splash-btn:hover .splash-btn-arrow { transform: translateX(5px); }
+
+  .splash-line {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fade-in 1s ease 2.8s forwards;
+  }
+
+  .splash-line span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--silver-dark);
+    text-transform: uppercase;
+  }
+
+  .scroll-bar {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--silver-dark), transparent);
+    animation: pulse-bar 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-bar {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes fade-in {
+    to { opacity: 1; }
+  }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .splash-hide {
+    animation: splash-exit 0.8s cubic-bezier(0.16,1,0.3,1) forwards !important;
+  }
+
+  @keyframes splash-exit {
+    to { opacity: 0; transform: scale(1.05); pointer-events: none; visibility: hidden; }
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  #app {
+    display: none;
+    min-height: 100vh;
+  }
+
+  #app.visible { display: block; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--white), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 5px;
+  }
+
+  .nav-hamburger span {
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--white);
+    transition: all 0.3s;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 8rem 2rem 4rem;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 100% 80% at 20% 50%, rgba(26,39,68,0.7) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 80% 30%, rgba(201,169,110,0.1) 0%, transparent 50%),
+      url('https://images.unsplash.com/photo-1578895101408-1a36b834405b?w=1800&q=80') center/cover no-repeat;
+  }
+
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(10,10,10,0.3) 0%,
+      rgba(10,10,10,0.1) 40%,
+      rgba(10,10,10,0.7) 80%,
+      rgba(10,10,10,1) 100%
+    );
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-eyebrow::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-desc {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    font-weight: 300;
+    color: var(--silver);
+    line-height: 1.7;
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+  }
+
+  /* ─── MAIN CONTENT AREA ─── */
+  .content-area {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    align-items: start;
+  }
+
+  /* ─── DAYS SECTION ─── */
+  .days-section { padding-right: 3rem; }
+
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  /* ─── DAY CARDS ─── */
+  .day-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: pointer;
+  }
+
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--blue-light));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .day-card:hover {
+    border-color: rgba(201,169,110,0.3);
+    transform: translateX(4px);
+  }
+
+  .day-card:hover::before { opacity: 1; }
+
+  .day-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(201,169,110,0.15);
+    min-width: 60px;
+    text-align: center;
+    user-select: none;
+  }
+
+  .day-content {}
+
+  .day-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .day-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .day-text {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--silver);
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .day-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    padding: 0.25rem 0.8rem;
+    background: rgba(201,169,110,0.08);
+    border: 1px solid rgba(201,169,110,0.2);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ─── HOTELS ─── */
+  .hotels-section {
+    padding: 4rem 0;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  .hotels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .hotel-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.3s;
+  }
+
+  .hotel-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(201,169,110,0.3);
+  }
+
+  .hotel-img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+    filter: grayscale(20%) brightness(0.85);
+  }
+
+  .hotel-card:hover .hotel-img {
+    transform: scale(1.05);
+    filter: grayscale(0%) brightness(1);
+  }
+
+  .hotel-info {
+    padding: 1.5rem;
+  }
+
+  .hotel-stars {
+    color: var(--accent);
+    font-size: 0.7rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hotel-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .hotel-location {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+    margin-bottom: 0.8rem;
+  }
+
+  .hotel-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    position: sticky;
+    top: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sidebar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--silver-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--white);
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Cormorant Garamond', serif;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .sidebar-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.08), rgba(74,111,165,0.06));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .sidebar-btn:hover {
+    border-color: rgba(201,169,110,0.4);
+    transform: translateX(-3px);
+  }
+
+  .sidebar-btn:hover::after { opacity: 1; }
+
+  .sidebar-icon {
+    font-size: 1.2rem;
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .sidebar-text {}
+
+  .sidebar-btn-title {
+    font-size: 1rem;
+    font-weight: 600;
+    display: block;
+    line-height: 1.2;
+  }
+
+  .sidebar-btn-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--silver-dark);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-arrow {
+    margin-left: auto;
+    color: var(--accent);
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+  }
+
+  .sidebar-btn:hover .sidebar-arrow { transform: translateX(3px); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    z-index: 1000;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: #111318;
+    border: 1px solid var(--glass-border);
+    width: 100%;
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    transform: translateY(30px);
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    background: #111318;
+    z-index: 1;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    background: none;
+    border: 1px solid var(--glass-border);
+    color: var(--silver-dark);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .modal-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .modal-body {
+    padding: 2rem;
+  }
+
+  .modal-body p {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--silver);
+    line-height: 1.8;
+    margin-bottom: 1.2rem;
+  }
+
+  .price-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+  }
+
+  .price-table tr {
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .price-table td {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--silver);
+  }
+
+  .price-table td:last-child {
+    text-align: right;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  .price-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0.5rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid rgba(201,169,110,0.3);
+  }
+
+  .price-total-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .price-total-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.1rem;
+    color: var(--accent);
+  }
+
+  .plan-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .plan-icon {
+    font-size: 1.3rem;
+    min-width: 30px;
+  }
+
+  .plan-item-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+
+  .plan-item-desc {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--silver);
+    line-height: 1.6;
+  }
+
+  /* ─── CONTACT / SOCIAL ─── */
+  footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 4rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-col-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    color: var(--white);
+  }
+
+  .footer-col p {
+    font-size: 0.95rem;
+    font-weight: 300;
+    color: var(--silver-dark);
+    line-height: 1.75;
+  }
+
+  .social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    list-style: none;
+  }
+
+  .social-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--silver-dark);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    transition: color 0.3s;
+  }
+
+  .social-links a:hover { color: var(--accent); }
+
+  .social-icon {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .social-links a:hover .social-icon {
+    border-color: var(--accent);
+    background: rgba(201,169,110,0.08);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .contact-input {
+    padding: 0.75rem 1rem;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    color: var(--white);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+
+  .contact-input:focus { border-color: rgba(201,169,110,0.4); }
+
+  .contact-input::placeholder { color: var(--silver-dark); }
+
+  .contact-submit {
+    padding: 0.75rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    align-self: flex-start;
+  }
+
+  .contact-submit:hover {
+    background: var(--accent);
+    color: var(--black);
+  }
+
+  .footer-bottom {
+    border-top: 1px solid var(--glass-border);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-bottom span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--silver-dark);
+    text-transform: uppercase;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--blue-mid); }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 900px) {
+    .content-area {
+      grid-template-columns: 1fr;
+      padding: 2rem 1rem;
+    }
+
+    .days-section { padding-right: 0; }
+
+    .sidebar {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .sidebar-label { display: none; }
+
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+
+    .nav-links { display: none; }
+
+    .nav-hamburger { display: flex; }
+
+    .day-card {
+      grid-template-columns: 1fr;
+    }
+
+    .day-number { font-size: 2rem; min-width: auto; }
+  }
+
+  @media (max-width: 480px) {
+    .sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .hero {
+      padding: 7rem 1.2rem 3rem;
+    }
+
+    .modal { max-height: 90vh; }
+  }
+
+  /* ─── NAV MOBILE OPEN ─── */
+  .nav-mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    top: 60px;
+    z-index: 99;
+    background: rgba(10,10,10,0.97);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+  }
+
+  .nav-mobile-menu.open { display: flex; }
+
+  .nav-mobile-menu a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-mobile-menu a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ─── SPLASH ─── -->
+<div id="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-particles" id="particles"></div>
+  <div class="splash-content">
+    <p class="splash-tagline">Expedició · 6 Dies · 2 Persones</p>
+    <h1 class="splash-title">
+      <span>Mada</span>
+      <span>gascar</span>
+    </h1>
+    <p class="splash-subtitle">L'illa dels mil orígens</p>
+    <button class="splash-btn" onclick="enterSite()">
+      <span>Accés</span>
+      <span class="splash-btn-arrow">→</span>
+    </button>
+  </div>
+  <div class="splash-line">
+    <span>Descobreix el viatge</span>
+    <div class="scroll-bar"></div>
+  </div>
+</div>
+
+<!-- ─── MAIN APP ─── -->
+<div id="app">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">MADAGASCAR</div>
+    <ul class="nav-links">
+      <li><a href="#dies">Itinerari</a></li>
+      <li><a href="#hotels">Hotels</a></li>
+      <li><a href="#contacte">Contacte</a></li>
+    </ul>
+    <div class="nav-hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <div class="nav-mobile-menu" id="mobileMenu">
+    <a href="#dies" onclick="toggleMenu()">Itinerari</a>
+    <a href="#hotels" onclick="toggleMenu()">Hotels</a>
+    <a href="#contacte" onclick="toggleMenu()">Contacte</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Itinerari complet</div>
+      <h1 class="hero-title">Un viatge a <em>l'illa roja</em></h1>
+      <p class="hero-desc">6 dies d'aventura per la biodiversitat més extraordinària del planeta. Boscos tropicals, lèmurs i canals màgics.</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">6</span>
+          <span class="stat-label">Dies</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">4</span>
+          <span class="stat-label">Hotels</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">≈2K€</span>
+          <span class="stat-label">Per persona</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENT AREA -->
+  <div class="content-area">
+
+    <!-- LEFT: DAYS -->
+    <main>
+      <section class="days-section" id="dies">
+        <div class="section-header">
+          <p class="section-label">Dia a dia</p>
+          <h2 class="section-title">L'itinerari complet</h2>
+        </div>
+
+        <div class="day-card" onclick="openModal('day1')">
+          <div class="day-number">01</div>
+          <div class="day-content">
+            <p class="day-label">Dia 1</p>
+            <h3 class="day-title">Arribada a Antananarivo</h3>
+            <p class="day-text">Primer contacte amb la capital de Madagascar. Aterratge a l'aeroport d'Ivato, instal·lació a l'Hotel Maison Gallieni al turó de Faravohitra i sopar a La Varangue, on tastaràs el filet de cebú i els fruits del mar locals.</p>
+            <div class="day-tags">
+              <span class="tag">✈ Antananarivo</span>
+              <span class="tag">🏨 Maison Gallieni</span>
+              <span class="tag">🍽 La Varangue</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card" onclick="openModal('day2')">
+          <div class="day-number">02</div>
+          <div class="day-content">
+            <p class="day-label">Dia 2</p>
+            <h3 class="day-title">Bosc Humit d'Andasibe</h3>
+            <p class="day-text">Visita al parc tropical d'Andasibe, un dels espais naturals més emblemàtics de Madagascar. Caminada guiada pels senders naturals i passejada nocturna per observar lèmurs nocturns, camaleons i insectes únics.</p>
+            <div class="day-tags">
+              <span class="tag">🌿 Andasibe</span>
+              <span class="tag">🦎 Camaleons</span>
+              <span class="tag">🌙 Excursió nocturna</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card" onclick="openModal('day3')">
+          <div class="day-number">03</div>
+          <div class="day-content">
+            <p class="day-label">Dia 3</p>
+            <h3 class="day-title">En Busca de l'Indri-Indri</h3>
+            <p class="day-text">Visita guiada a la Reserva d'Analamazaotra per trobar l'Indri, el lèmur més gran del món, famós pel seu cant colpidor. A la tarda, visita a l'Illa dels Lèmurs de Vakona per interactuar amb lèmurs rescatats.</p>
+            <div class="day-tags">
+              <span class="tag">🐒 Indri-Indri</span>
+              <span class="tag">🏝 Illa dels Lèmurs</span>
+              <span class="tag">🍲 Romazava</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card" onclick="openModal('day4')">
+          <div class="day-number">04</div>
+          <div class="day-content">
+            <p class="day-label">Dia 4</p>
+            <h3 class="day-title">Canal des Pangalanes</h3>
+            <p class="day-text">Travessia en llanxa motora pel Canal de Pangalanes fins a la reserva Ankanin'ny Nofy. Allotjament a l'Hotel Palmarium, excursions nocturnes per veure l'Aye-Aye i gastronomia local a la vora del llac.</p>
+            <div class="day-tags">
+              <span class="tag">🚤 Llanxa motora</span>
+              <span class="tag">🦉 Aye-Aye</span>
+              <span class="tag">🏨 Hotel Palmarium</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card" onclick="openModal('day5')">
+          <div class="day-number">05</div>
+          <div class="day-content">
+            <p class="day-label">Dia 5</p>
+            <h3 class="day-title">Tornada a la Civilització</h3>
+            <p class="day-text">Llarg recorregut en cotxe des de Manambato fins a Antananarivo. Parades per descobrir camps d'arròs, fruita tropical i pobles rurals. Arribada a la capital al capvespre i descans prop de l'aeroport.</p>
+            <div class="day-tags">
+              <span class="tag">🚗 Ruta per carretera</span>
+              <span class="tag">🌾 Camps d'arròs</span>
+              <span class="tag">🌆 Antananarivo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="day-card" onclick="openModal('day6')">
+          <div class="day-number">06</div>
+          <div class="day-content">
+            <p class="day-label">Dia 6</p>
+            <h3 class="day-title">Visita Històrica a la Ciutat Alta</h3>
+            <p class="day-text">Visita al Rova (Palau de la Reina), símbol del passat monàrquic Merina. Mercat d'artesania Digue per comprar records, dinar amb romazava i fruites tropicals. Acomiadament i vol de tornada.</p>
+            <div class="day-tags">
+              <span class="tag">🏰 Palau Rova</span>
+              <span class="tag">🛍 Mercat Digue</span>
+              <span class="tag">✈ Tornada</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOTELS SECTION -->
+      <section class="hotels-section" id="hotels">
+        <div class="section-header">
+          <p class="section-label">On dormirem</p>
+          <h2 class="section-title">Els nostres allotjaments</h2>
+        </div>
+        <div class="hotels-grid">
+          <div class="hotel-card">
+            <img class="hotel-img" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=80" alt="Hotel Maison Gallieni">
+            <div class="hotel-info">
+              <div class="hotel-stars">★ ★ ★ ★</div>
+              <h3 class="hotel-name">Hotel Maison Gallieni</h3>
+              <p class="hotel-location">📍 Faravohitra, Antananarivo</p>
+              <p class="hotel-price">70 – 120 € / nit</p>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <img class="hotel-img" src="https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=600&q=80" alt="Andasibe Lemurs Lodge">
+            <div class="hotel-info">
+              <div class="hotel-stars">★ ★ ★ ★</div>
+              <h3 class="hotel-name">Andasibe Lemurs Lodge</h3>
+              <p class="hotel-location">📍 Analamazaotra, Andasibe</p>
+              <p class="hotel-price">60 – 110 € / nit</p>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <img class="hotel-img" src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80" alt="Hotel Palmarium">
+            <div class="hotel-info">
+              <div class="hotel-stars">★ ★ ★ ★</div>
+              <h3 class="hotel-name">Hotel Palmarium</h3>
+              <p class="hotel-location">📍 Ankanin'ny Nofy, Canal Pangalanes</p>
+              <p class="hotel-price">100 – 180 € / nit</p>
+            </div>
+          </div>
+          <div class="hotel-card">
+            <img class="hotel-img" src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&q=80" alt="Hotel Aeroport">
+            <div class="hotel-info">
+              <div class="hotel-stars">★ ★ ★</div>
+              <h3 class="hotel-name">Hotel prop de l'Aeroport</h3>
+              <p class="hotel-location">📍 Ivato, Antananarivo</p>
+              <p class="hotel-price">40 – 80 € / nit</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- RIGHT: SIDEBAR -->
+    <aside class="sidebar">
+      <p class="sidebar-label">Informació ràpida</p>
+
+      <button class="sidebar-btn" onclick="openModal('preus')">
+        <span class="sidebar-icon">💰</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Pressupost</span>
+          <span class="sidebar-btn-sub">≈ 2.000€ / persona</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('dies-info')">
+        <span class="sidebar-icon">📅</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Calendari</span>
+          <span class="sidebar-btn-sub">6 dies · 5 nits</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('hotels-info')">
+        <span class="sidebar-icon">🏨</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Hotels</span>
+          <span class="sidebar-btn-sub">4 allotjaments</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('transport')">
+        <span class="sidebar-icon">🚗</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Transports</span>
+          <span class="sidebar-btn-sub">Cotxe · Llanxa · Avió</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('gastronomia')">
+        <span class="sidebar-icon">🍽</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Gastronomia</span>
+          <span class="sidebar-btn-sub">Sabors de l'illa</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('fauna')">
+        <span class="sidebar-icon">🐒</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Fauna i Flora</span>
+          <span class="sidebar-btn-sub">Lèmurs · Camaleons</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('consells')">
+        <span class="sidebar-icon">💡</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Consells pràctics</span>
+          <span class="sidebar-btn-sub">Vacunes · Moneda · Clima</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+
+      <button class="sidebar-btn" onclick="openModal('mapa')">
+        <span class="sidebar-icon">🗺</span>
+        <span class="sidebar-text">
+          <span class="sidebar-btn-title">Mapa de la ruta</span>
+          <span class="sidebar-btn-sub">Antananarivo → Pangalanes</span>
+        </span>
+        <span class="sidebar-arrow">→</span>
+      </button>
+    </aside>
+
+  </div><!-- end content-area -->
+
+  <!-- FOOTER / CONTACTE -->
+  <footer id="contacte">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3 class="footer-col-title">Madagascar Expedició</h3>
+        <p>Un projecte de viatge creat per Joan, Héctor, Dídac, Jan i Roc. 6 dies explorant l'illa roja, des d'Antananarivo fins als Canals de Pangalanes.</p>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Segueix-nos</h3>
+        <ul class="social-links">
+          <li>
+            <a href="#">
+              <span class="social-icon">📸</span>
+              <span>@madagascar.expedicio</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <span class="social-icon">🎬</span>
+              <span>Madagascar Expedició</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <span class="social-icon">🐦</span>
+              <span>@madaexpedicio</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <span class="social-icon">💬</span>
+              <span>t.me/madaexpedicio</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3 class="footer-col-title">Contacta'ns</h3>
+        <div class="contact-form">
+          <input type="text" class="contact-input" placeholder="El teu nom">
+          <input type="email" class="contact-input" placeholder="Correu electrònic">
+          <textarea class="contact-input" rows="3" placeholder="El teu missatge..."></textarea>
+          <button class="contact-submit" onclick="alert('Missatge enviat! Gràcies.')">Enviar missatge →</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Madagascar Expedició · Tots els drets reservats</span>
+      <span>Fet amb ❤ des de Barcelona</span>
+    </div>
+  </footer>
+
+</div><!-- end app -->
+
+<!-- ─── MODAL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <p class="modal-type" id="modalType"></p>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ─── PARTICLES ───
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (4 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    container.appendChild(p);
+  }
+})();
+
+// ─── ENTER SITE ───
+function enterSite() {
+  const splash = document.getElementById('splash');
+  const app = document.getElementById('app');
+  splash.classList.add('splash-hide');
+  app.classList.add('visible');
+  setTimeout(() => { splash.style.display = 'none'; }, 800);
+}
+
+// ─── MOBILE MENU ───
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+
+// ─── MODAL DATA ───
+const modals = {
+  preus: {
+    type: 'Finances',
+    title: 'Pressupost del Viatge',
+    body: `
+      <p>Pressupost aproximat per persona, sortida des de Barcelona, incloent vols, allotjaments, transports, entrades i menjars.</p>
+      <table class="price-table">
+        <tr><td>✈ Vol Barcelona – Antananarivo (A/R)</td><td>850 – 1.250 €</td></tr>
+        <tr><td>🏨 Hotel Maison Gallieni (1 nit)</td><td>70 – 120 €</td></tr>
+        <tr><td>🏨 Andasibe Lemurs Lodge (2 nits)</td><td>120 – 220 €</td></tr>
+        <tr><td>🏨 Hotel Palmarium (1 nit)</td><td>100 – 180 €</td></tr>
+        <tr><td>🏨 Hotel prop de l'aeroport (1 nit)</td><td>40 – 80 €</td></tr>
+        <tr><td>🚗 Trasllats privats per carretera</td><td>250 – 400 €</td></tr>
+        <tr><td>🚤 Llanxa Manambato – Ankanin'ny Nofy</td><td>40 – 70 €</td></tr>
+        <tr><td>🎟 Entrades i guies</td><td>80 – 140 €</td></tr>
+        <tr><td>🍽 Àpats i gastronomia</td><td>80 – 130 €</td></tr>
+        <tr><td>🎁 Despeses diverses i records</td><td>30 – 60 €</td></tr>
+      </table>
+      <div class="price-total">
+        <span class="price-total-label">Total aproximat</span>
+        <span class="price-total-num">≈ 2.000 € / persona</span>
+      </div>
+    `
+  },
+  'dies-info': {
+    type: 'Calendari',
+    title: 'Resum dels 6 Dies',
+    body: `
+      <div class="plan-item"><span class="plan-icon">1️⃣</span><div><p class="plan-item-title">Dia 1 — Antananarivo</p><p class="plan-item-desc">Arribada, instal·lació a l'Hotel Maison Gallieni i sopar a La Varangue.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">2️⃣</span><div><p class="plan-item-title">Dia 2 — Bosc d'Andasibe</p><p class="plan-item-desc">Visita guiada diürna i nocturna al bosc tropical. Allotjament al Lemurs Lodge.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">3️⃣</span><div><p class="plan-item-title">Dia 3 — Reserva Analamazaotra</p><p class="plan-item-desc">Cerca de l'Indri-Indri i visita a l'Illa dels Lèmurs de Vakona. Dinar amb Romazava.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">4️⃣</span><div><p class="plan-item-title">Dia 4 — Canal de Pangalanes</p><p class="plan-item-desc">Llanxa motora fins a Ankanin'ny Nofy. Hotel Palmarium i excursió nocturna.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">5️⃣</span><div><p class="plan-item-title">Dia 5 — Ruta de tornada</p><p class="plan-item-desc">Recorregut en cotxe fins a Antananarivo. Descans prop de l'aeroport.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">6️⃣</span><div><p class="plan-item-title">Dia 6 — Visita i tornada</p><p class="plan-item-desc">Palau Rova, Mercat Digue i vol de tornada cap a Barcelona.</p></div></div>
+    `
+  },
+  'hotels-info': {
+    type: 'Allotjaments',
+    title: 'Els 4 Hotels del Viatge',
+    body: `
+      <div class="plan-item"><span class="plan-icon">🏨</span><div><p class="plan-item-title">Hotel Maison Gallieni — Antananarivo</p><p class="plan-item-desc">Situat al turó de Faravohitra, amb vistes panoràmiques de la capital. 70-120€/nit.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🌿</span><div><p class="plan-item-title">Andasibe Lemurs Lodge — Andasibe</p><p class="plan-item-desc">A 10 minuts de la reserva d'Analamazaotra. Perfecte per als dies 2 i 3. 60-110€/nit.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🌴</span><div><p class="plan-item-title">Hotel Palmarium — Ankanin'ny Nofy</p><p class="plan-item-desc">Enclavament únic a la reserva "El Niu dels Somnis", amb activitats aquàtiques i nocturnes. 100-180€/nit.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">✈</span><div><p class="plan-item-title">Hotel prop de l'aeroport — Ivato</p><p class="plan-item-desc">Allotjament estratègic per l'últim dia i evitar problemes amb carreteres en mal estat. 40-80€/nit.</p></div></div>
+    `
+  },
+  transport: {
+    type: 'Logística',
+    title: 'Transports del Viatge',
+    body: `
+      <div class="plan-item"><span class="plan-icon">✈</span><div><p class="plan-item-title">Vol internacional</p><p class="plan-item-desc">Barcelona – Antananarivo (aeroport d'Ivato), anada i tornada. Durada aproximada 12-14h amb escales. Cost: 850-1.250€.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🚗</span><div><p class="plan-item-title">Vehicle privat per carretera</p><p class="plan-item-desc">Trasllats Antananarivo–Andasibe–Manambato–Antananarivo. Paisatges de terres altes, camps d'arròs i pobles rurals. Cost: 250-400€.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🚤</span><div><p class="plan-item-title">Llanxa motora pel Canal</p><p class="plan-item-desc">Travessia de Manambato fins a Ankanin'ny Nofy a través del Canal de Pangalanes. 1-2 hores de navegació. Cost: 40-70€ (anada i tornada).</p></div></div>
+    `
+  },
+  gastronomia: {
+    type: 'Sabors',
+    title: 'Gastronomia de Madagascar',
+    body: `
+      <p>La cuina malgaxa és una barreja fascinant d'influències africanes, asiàtiques i europees. L'arròs (vary) és l'element omnipresent en qualsevol àpat.</p>
+      <div class="plan-item"><span class="plan-icon">🥩</span><div><p class="plan-item-title">Romazava</p><p class="plan-item-desc">El plat nacional per excel·lència. Estofat de carn (cebú o pollastre) amb verdures i herbes aromàtiques cuinades lentament. Es menja sempre acompanyat d'arròs blanc.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🥩</span><div><p class="plan-item-title">Filet de Cebú al Tsiperifery</p><p class="plan-item-desc">Carn de bou local condimentada amb pebre tsiperifery, autòcton de Madagascar. Plat estrella del restaurant La Varangue. 10-20€/plat.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🦐</span><div><p class="plan-item-title">Marisc i peix</p><p class="plan-item-desc">A la zona del Canal de Pangalanes, el peix de llac a la brasa i les gambes fresques de la costa est són imprescindibles.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🍍</span><div><p class="plan-item-title">Fruites tropicals</p><p class="plan-item-desc">Litxi, mango, pinya i papaia acabades de collir. Postres perfectes i refrescants.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">💰</span><div><p class="plan-item-title">Preus orientatius</p><p class="plan-item-desc">Restaurant senzill: 4-8€/plat (15.000-30.000 Ar). Restaurant de qualitat: 8-20€/plat (30.000-75.000 Ar). 1€ ≈ 4.000 Ariarys (Ar).</p></div></div>
+    `
+  },
+  fauna: {
+    type: 'Biodiversitat',
+    title: 'Fauna i Flora de Madagascar',
+    body: `
+      <p>Madagascar és un hotspot de biodiversitat únic al món. El 90% de la seva fauna és endèmica, és a dir, no existeix en cap altre lloc del planeta.</p>
+      <div class="plan-item"><span class="plan-icon">🐒</span><div><p class="plan-item-title">Indri (Indri indri)</p><p class="plan-item-desc">El lèmur més gran del món, pot arribar als 70cm. Famós pel seu cant harmoniós que ressona als boscos d'Andasibe. Espècie en perill crític d'extinció.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🦉</span><div><p class="plan-item-title">Aye-Aye</p><p class="plan-item-desc">El lèmur nocturn més estrany del món. Dits llargs i prims per trobar larves als arbres. S'observa a les excursions nocturnes del Palmarium.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🦎</span><div><p class="plan-item-title">Camaleons</p><p class="plan-item-desc">Madagascar acull la meitat de les espècies de camaleons del planeta. S'observen tant de dia com de nit, en branques i fulles.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🐸</span><div><p class="plan-item-title">Granotes de colors</p><p class="plan-item-desc">Centenars d'espècies endèmiques, moltes de colors vius i sorprenents.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🌿</span><div><p class="plan-item-title">Flora única</p><p class="plan-item-desc">Arbres de viatger, baobabs, orquídies salvatges i plantes carnívores. Un jardí botànic a l'estat pur.</p></div></div>
+    `
+  },
+  consells: {
+    type: 'Viatger pràctic',
+    title: 'Consells per al Viatge',
+    body: `
+      <div class="plan-item"><span class="plan-icon">💉</span><div><p class="plan-item-title">Vacunes recomanades</p><p class="plan-item-desc">Febre groga (obligatòria si véns d'un país de risc), hepatitis A i B, febre tifoide, ràbia. Consulta el teu metge 6-8 setmanes abans del viatge. Malària: profilaxi recomanada.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">💵</span><div><p class="plan-item-title">Moneda: Ariary (MGA)</p><p class="plan-item-desc">1 € ≈ 4.000 Ar. No és possible canviar moneda a Europa. Porta euros en efectiu i canvia a l'aeroport o bancs locals. Les targetes de crèdit no funcionen a tot arreu.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🌦</span><div><p class="plan-item-title">Clima</p><p class="plan-item-desc">Dues estacions: pluja (novembre-abril) i seca (maig-octubre). La millor època per visitar és de juny a setembre. Temperatures: 15-25°C a les terres altes, 25-35°C a la costa.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">📱</span><div><p class="plan-item-title">Connectivitat</p><p class="plan-item-desc">Wi-Fi limitat. Compra una SIM local (Telma o Orange Madagascar) a l'aeroport. Les dades mòbils funcionen a les ciutats principals.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🛡</span><div><p class="plan-item-title">Seguretat</p><p class="plan-item-desc">Madagascar és relativament segura per als turistes. Evita mostrar objectes de valor. Contracta una assegurança de viatge amb cobertura mèdica i d'evacuació.</p></div></div>
+    `
+  },
+  mapa: {
+    type: 'Ruta',
+    title: 'Mapa de l\'Itinerari',
+    body: `
+      <p>La ruta descriu un arc pel territori malgaix, combinant carretera i navegació fluvial:</p>
+      <div class="plan-item"><span class="plan-icon">📍</span><div><p class="plan-item-title">A — Antananarivo (Dies 1 i 6)</p><p class="plan-item-desc">Capital del país, punt de partida i de tornada. Altitud ≈ 1.280m sobre el nivell del mar.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">📍</span><div><p class="plan-item-title">B — Andasibe (Dies 2 i 3)</p><p class="plan-item-desc">A 140km a l'est de la capital. Ruta per carretera RN2, aproximadament 3-4h de viatge.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">📍</span><div><p class="plan-item-title">C — Manambato</p><p class="plan-item-desc">Petit port fluvial, punt d'embarcament per al Canal de Pangalanes.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🚤</span><div><p class="plan-item-title">~ Llanxa motora (1-2h)</p><p class="plan-item-desc">Travessia del Canal de Pangalanes, una xarxa de llacs i canals connectats a la franja costera est.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">📍</span><div><p class="plan-item-title">D — Ankanin'ny Nofy (Dia 4)</p><p class="plan-item-desc">"El Niu dels Somnis". Reserva natural accessible únicament per via aquàtica.</p></div></div>
+    `
+  },
+  day1: {
+    type: 'Dia 1',
+    title: 'Arribada a Antananarivo',
+    body: `
+      <p>El primer contacte amb Madagascar comença a l'aeroport d'Ivato, la porta d'entrada al país. Després d'un llarg vol des de Barcelona, el que més necessitarem és descansar i instal·lar-nos.</p>
+      <div class="plan-item"><span class="plan-icon">🏨</span><div><p class="plan-item-title">Hotel Maison Gallieni</p><p class="plan-item-desc">Allotjament al cim d'un turó de Faravohitra, amb vistes panoràmiques de la ciutat. Un dels hotels més característics de la capital. Preu: 70-120€/nit.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🍽</span><div><p class="plan-item-title">Sopar a La Varangue</p><p class="plan-item-desc">Restaurant de referència a Antananarivo. Plats destacats: Gratinat de fruites del mar i verdures, Filet de cebú al tsiperifery. Preu: 6-13€/plat (20.000-45.000 Ar).</p></div></div>
+    `
+  },
+  day2: {
+    type: 'Dia 2',
+    title: 'Bosc Humit d\'Andasibe',
+    body: `
+      <p>Andasibe és un dels ecosistemes més valuosos de Madagascar i del món. Part de la zona de protecció d'Analamazaotra, és el millor lloc per observar fauna i flora autòctona.</p>
+      <div class="plan-item"><span class="plan-icon">🌅</span><div><p class="plan-item-title">Trajecte Antananarivo → Andasibe</p><p class="plan-item-desc">Ruta per la RN2 a través de terres altes, turons coberts de vegetació i camps d'arròs. Aproximadament 3-4h de viatge.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🦎</span><div><p class="plan-item-title">Visita guiada diürna</p><p class="plan-item-desc">Caminada pels senders naturals amb guia local especialitzat. S'observen camaleons, granotes de colors, geckos i aus endèmiques.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🌙</span><div><p class="plan-item-title">Passejada nocturna</p><p class="plan-item-desc">Activitat imprescindible: lèmurs nocturns, camaleons adormits entre branques i insectes de formes insospitades.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🏨</span><div><p class="plan-item-title">Allotjament: Andasibe Lemurs Lodge</p><p class="plan-item-desc">A 10 minuts en cotxe de la reserva. Entorn natural i tranquil.</p></div></div>
+    `
+  },
+  day3: {
+    type: 'Dia 3',
+    title: 'En Busca de l\'Indri-Indri',
+    body: `
+      <p>El tercer dia és el gran dia de la fauna. L'objectiu: trobar l'Indri, el lèmur més gran del món. El seu cant és un dels sons més sorprenents de la natura.</p>
+      <div class="plan-item"><span class="plan-icon">🐒</span><div><p class="plan-item-title">Visita matinal a la Reserva</p><p class="plan-item-desc">Primera hora del matí és el millor moment per escoltar i localitzar l'Indri-Indri. Guia local titulat imprescindible.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🏝</span><div><p class="plan-item-title">Illa dels Lèmurs de Vakona</p><p class="plan-item-desc">A la tarda, visita a un santuari on lèmurs domesticats rescatats s'apropen als visitants. Una experiència única de contacte amb els animals.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🍲</span><div><p class="plan-item-title">Dinar al Feon'ny Ala</p><p class="plan-item-desc">Restaurant amb plats típics. Especialitat: Romazava, el plat nacional de Madagascar (estofat de carn i verdures). Preu: 4-10€/plat.</p></div></div>
+    `
+  },
+  day4: {
+    type: 'Dia 4',
+    title: 'Canal des Pangalanes',
+    body: `
+      <p>Un dels dies més cinematogràfics del viatge. El Canal de Pangalanes és una sèrie de llacs i canals naturals i artificials connectats, parallels a la costa est.</p>
+      <div class="plan-item"><span class="plan-icon">🚗</span><div><p class="plan-item-title">Andasibe → Manambato</p><p class="plan-item-desc">Trajecte en vehicle fins al petit port de Manambato, porta d'entrada al Canal.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🚤</span><div><p class="plan-item-title">Travessia en llanxa</p><p class="plan-item-desc">1-2 hores de navegació fins a Ankanin'ny Nofy ("El Niu dels Somnis"). Paisatges d'aigues tranquilles, vegetació densa i vida local.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🦉</span><div><p class="plan-item-title">Excursió nocturna: Aye-Aye</p><p class="plan-item-desc">El lèmur nocturn més rar i amenaçat del món. Excursió guiada a la nit per la reserva del Palmarium.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🏨</span><div><p class="plan-item-title">Hotel Palmarium</p><p class="plan-item-desc">Allotjament de referència a la reserva. Restaurant propi amb peix del llac, marisc i gastronomia local. 100-180€/nit.</p></div></div>
+    `
+  },
+  day5: {
+    type: 'Dia 5',
+    title: 'Tornada a la Civilització',
+    body: `
+      <p>Dia de llarg recorregut per carretera, de Manambato fins a Antananarivo. Un dia aparentment de trànsit, però ple de descobertes al llarg del camí.</p>
+      <div class="plan-item"><span class="plan-icon">🌾</span><div><p class="plan-item-title">Aturades pels camps</p><p class="plan-item-desc">Parades al llarg del camí per contemplar extensos camps d'arròs, fruiters tropicals i la manera de viure dels pobles rurals malgaixos.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🏘</span><div><p class="plan-item-title">Pobles locals</p><p class="plan-item-desc">Oportunitat única d'observar com es desplacen i viuen els habitants fora de les ciutats. Contrasts entre el món rural i l'urbà.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🌆</span><div><p class="plan-item-title">Arribada a Antananarivo</p><p class="plan-item-desc">Cap a les 18h, entrada a la capital amb trànsit característic. Descans a l'hotel prop de l'aeroport per preparar la jornada final.</p></div></div>
+    `
+  },
+  day6: {
+    type: 'Dia 6',
+    title: 'Visita Històrica i Comiat',
+    body: `
+      <p>L'últim dia del viatge, un comiat a l'alçada de l'aventura viscuda. Cultura, artesania, gastronomia i el vol de tornada.</p>
+      <div class="plan-item"><span class="plan-icon">🏰</span><div><p class="plan-item-title">Palau Rova</p><p class="plan-item-desc">El Palau de la Reina, símbol del passat monàrquic de l'ètnia Merina. Vistes incomparables de la capital i una immersió en la història de l'illa.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🛍</span><div><p class="plan-item-title">Mercat d'artesania Digue</p><p class="plan-item-desc">El millor lloc per trobar records únics: teixits, figures de fusta, pedres precioses de Madagascar i artesania local.</p></div></div>
+      <div class="plan-item"><span class="plan-icon">🍽</span><div><p class="plan-item-title">Darrer àpat malgaix</p><p class="plan-item-desc">Dinar en restaurant local amb Romazava i arròs blanc. De postres: fruites tropicals de temporada (litxi, mango, papaia).</p></div></div>
+      <div class="plan-item"><span class="plan-icon">✈</span><div><p class="plan-item-title">Vol de tornada</p><p class="plan-item-desc">Aeroport d'Ivato → Barcelona. Fi d'una aventura inoblidable a l'illa roja.</p></div></div>
+    `
+  }
+};
+
+function openModal(key) {
+  const data = modals[key];
+  if (!data) return;
+  document.getElementById('modalType').textContent = data.type;
+  document.getElementById('modalTitle').textContent = data.title;
+  document.getElementById('modalBody').innerHTML = data.body;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
